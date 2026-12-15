@@ -1,2 +1,2 @@
-rootProject.name = 'HudSuite'
+rootProject.name = 'AiMaintainer'
 file('mods').listFiles().findAll { it.directory }.each { includeBuild it }

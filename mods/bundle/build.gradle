@@ -20,14 +20,14 @@ gradle.includedBuilds.findAll { it.name.endsWith('-fabric') }.each { mod ->
 assert nested.size() == 4
 def metadata = layout.buildDirectory.file('generated/fabric.mod.json')
 def generate = tasks.register('metadata') {
-    def json = groovy.json.JsonOutput.toJson([schemaVersion:1, id:'hudsuite', name:'HUD Suite',
+    def json = groovy.json.JsonOutput.toJson([schemaVersion:1, id:'aimaintainer', name:'AiMaintainer',
         version:"1.0.0+$mc", environment:'client', depends:[minecraft:mc], jars:nested])
     inputs.property('json', json)
     outputs.file(metadata)
     doLast { metadata.get().asFile.text = json }
 }
 bundle.configure {
-    archiveFileName = "HudSuite-${mc}.jar"
+    archiveFileName = "AiMaintainer-${mc}.jar"
     from(generate)
 }
 assemble.dependsOn bundle
