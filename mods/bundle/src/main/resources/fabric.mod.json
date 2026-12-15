@@ -3,6 +3,7 @@
   "id": "aimaintainer",
   "version": "${version}",
   "name": "AiMaintainer",
+  "description": "Four HUD mods, Depth Strider Leggings Fix, and Auto Clutch for Fabric.",
   "environment": "client",
   "depends": {
     "fabricloader": ">=${loader_version}",

@@ -8,7 +8,7 @@ def mods = gradle.includedBuilds.findAll { it.name.endsWith('-fabric') }.collect
     properties.load(new StringReader(providers.fileContents(propertiesFile).asText.get()))
     [build: mod, properties: properties]
 }
-assert mods.size() == 4
+assert mods.size() == 6
 
 def versions = mods.first().properties
 ['minecraft_version', 'loader_version', 'fabric_version'].each { key ->

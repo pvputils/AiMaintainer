@@ -5,7 +5,8 @@ from pathlib import Path
 from zipfile import ZipFile
 
 expected = {"directionhud-fabric", "armorstatushud-fabric",
-            "statuseffecthud-fabric", "saturationdisplay"}
+            "statuseffecthud-fabric", "saturationdisplay",
+            "depth_strider_leggings", "autoclutch"}
 version = next(line.split("=", 1)[1].strip() for line in
                Path("mods/DirectionHUD-fabric/gradle.properties").read_text().splitlines()
                if line.startswith("minecraft_version="))

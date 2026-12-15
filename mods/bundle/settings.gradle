@@ -10,6 +10,8 @@ pluginManagement {
 
 rootProject.name = 'bundle'
 includeBuild '../ArmorStatusHUD-fabric'
+includeBuild '../AutoClutch-fabric'
+includeBuild '../DepthStriderLeggings-fabric'
 includeBuild '../DirectionHUD-fabric'
 includeBuild '../SaturationDisplay-fabric'
 includeBuild '../StatusEffectHUD-fabric'
