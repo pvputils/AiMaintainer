@@ -1,33 +1,57 @@
-plugins { id 'base' }
-
-def nested = []
-def mc
-def bundle = tasks.register('bundleJar', Zip) {
-    destinationDirectory = layout.buildDirectory.dir('libs')
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.18.4'
 }
-gradle.includedBuilds.findAll { it.name.endsWith('-fabric') }.each { mod ->
-    def props = new Properties()
-    new File(mod.projectDir, 'gradle.properties').withInputStream { props.load(it) }
-    if (mc && mc != props.minecraft_version) throw new GradleException("Mixed Minecraft versions")
-    mc = props.minecraft_version
-    def filename = "${props.archives_base_name}-${props.mod_version}.jar"
-    nested << [file: "META-INF/jars/$filename"]
-    bundle.configure {
-        dependsOn mod.task(':build')
-        from(new File(mod.projectDir, "build/libs/$filename")) { into 'META-INF/jars' }
+
+def mods = gradle.includedBuilds.findAll { it.name.endsWith('-fabric') }.collect { mod ->
+    def properties = new Properties()
+    def propertiesFile = layout.projectDirectory.file("../${mod.projectDir.name}/gradle.properties")
+    properties.load(new StringReader(providers.fileContents(propertiesFile).asText.get()))
+    [build: mod, properties: properties]
+}
+assert mods.size() == 4
+
+def versions = mods.first().properties
+['minecraft_version', 'loader_version', 'fabric_version'].each { key ->
+    if (mods.any { it.properties[key] != versions[key] }) {
+        throw new GradleException("The bundled mods must agree on $key")
     }
 }
-assert nested.size() == 4
-def metadata = layout.buildDirectory.file('generated/fabric.mod.json')
-def generate = tasks.register('metadata') {
-    def json = groovy.json.JsonOutput.toJson([schemaVersion:1, id:'aimaintainer', name:'AiMaintainer',
-        version:"1.0.0+$mc", environment:'client', depends:[minecraft:mc], jars:nested])
-    inputs.property('json', json)
-    outputs.file(metadata)
-    doLast { metadata.get().asFile.text = json }
+def minecraftVersion = versions.minecraft_version
+version = "1.0.0+$minecraftVersion"
+
+dependencies {
+    minecraft "com.mojang:minecraft:$minecraftVersion"
+    implementation "net.fabricmc:fabric-loader:${versions.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${versions.fabric_version}"
+
+    mods.each { mod ->
+        def properties = mod.properties
+        def coordinates = "${properties.maven_group}:${mod.build.name}:${properties.mod_version}"
+        localRuntime coordinates
+        include coordinates
+    }
 }
-bundle.configure {
-    archiveFileName = "AiMaintainer-${mc}.jar"
-    from(generate)
+
+loom {
+    runs {
+        client {
+            name = 'Minecraft Client'
+            runDir 'run'
+        }
+        remove server
+    }
 }
-assemble.dependsOn bundle
+
+processResources {
+    def metadata = [version: project.version, minecraft_version: minecraftVersion,
+                    loader_version: versions.loader_version]
+    inputs.properties metadata
+    filesMatching('fabric.mod.json') { expand metadata }
+}
+
+jar {
+    archiveFileName = "AiMaintainer-${minecraftVersion}.jar"
+}
+tasks.named('build') {
+    dependsOn mods.collect { it.build.task(':build') }
+}
