@@ -1,0 +1,1 @@
+tasks.register('build') { dependsOn gradle.includedBuild('bundle').task(':build') }
