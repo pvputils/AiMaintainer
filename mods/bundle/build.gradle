@@ -27,7 +27,7 @@ def generate = tasks.register('metadata') {
     doLast { metadata.get().asFile.text = json }
 }
 bundle.configure {
-    archiveFileName = "HudSuite-$mc.jar"
+    archiveFileName = "HudSuite-${mc}.jar"
     from(generate)
 }
 assemble.dependsOn bundle
